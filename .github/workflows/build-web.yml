@@ -19,7 +19,7 @@ on:
 jobs:
   build:
     if: github.repository == 'Expensify/react-native-live-markdown'
-    runs-on: blacksmith-2vcpu-ubuntu-2404-arm
+    runs-on: blacksmith-2vcpu-ubuntu-2404
     concurrency:
       group: build-web-${{ github.ref }}
       cancel-in-progress: true

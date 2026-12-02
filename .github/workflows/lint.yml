@@ -6,7 +6,7 @@ on:
 
 jobs:
   lint:
-    runs-on: blacksmith-2vcpu-ubuntu-2404-arm
+    runs-on: blacksmith-2vcpu-ubuntu-2404
     steps:
       # v5.0.0
       - name: Check out Git repository
