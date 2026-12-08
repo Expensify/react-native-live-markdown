@@ -61,6 +61,9 @@ interface MarkdownTextInputProps extends TextInputProps, InlineImagesInputProps 
   markdownStyle?: PartialMarkdownStyle;
   formatSelection?: (text: string, selectionStart: number, selectionEnd: number, formatCommand: string) => FormatSelectionResult;
   parser: (value: string) => MarkdownRange[];
+
+  /** Web only. Extra CSS class names for the editable element, added after the input's own class. Ignored on native. */
+  className?: string;
 }
 
 type FormatSelectionResult = {

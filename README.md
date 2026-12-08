@@ -196,6 +196,7 @@ Currently, `react-native-live-markdown` supports only [ExpensiMark](https://gith
 |-----------------|--------------------------------------|-------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `parser`        | `(value: string) => MarkdownRange[]` | `undefined` | A function that parses the current value and returns an array of ranges.                                                                                                                                               |
 | `markdownStyle` | `MarkdownStyle`                      | `undefined` | Adds custom styling to Markdown text. The provided value is merged with default style object. See [Styling](https://github.com/expensify/react-native-live-markdown/blob/main/README.md#styling) for more information. |
+| `className`     | `string`                             | `undefined` | Web only. Extra CSS class names added to the editable element, after its own class. Ignored on native.                                                                                                                 |
 
 ## Compatibility
 
