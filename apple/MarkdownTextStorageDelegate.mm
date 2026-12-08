@@ -1,5 +1,5 @@
 #import <RNLiveMarkdown/MarkdownTextStorageDelegate.h>
-#import "react_native_assert.h"
+#import <react/debug/react_native_assert.h>
 
 @implementation MarkdownTextStorageDelegate {
   RCTUITextView *_textView;
