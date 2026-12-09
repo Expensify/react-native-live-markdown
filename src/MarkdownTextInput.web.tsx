@@ -35,6 +35,7 @@ interface MarkdownTextInputProps extends TextInputProps, InlineImagesInputProps 
   onClick?: (e: MouseEvent<HTMLDivElement>) => void;
   dir?: string;
   disabled?: boolean;
+  className?: string;
 }
 
 interface MarkdownNativeEvent extends Event {
@@ -124,6 +125,7 @@ const MarkdownTextInput: MarkdownTextInputComponent = React.forwardRef<MarkdownT
       maxLength,
       addAuthTokenToImageURLCallback,
       imagePreviewAuthRequiredURLs,
+      className: additionalClassName,
     },
     ref,
   ) => {
@@ -137,7 +139,7 @@ const MarkdownTextInput: MarkdownTextInputComponent = React.forwardRef<MarkdownT
     const divRef = useRef<MarkdownTextInputElement | null>(null);
     const currentlyFocusedField = useRef<HTMLDivElement | null>(null);
     const contentSelection = useRef<Selection | null>(null);
-    const className = `react-native-live-markdown-input-${multiline ? 'multiline' : 'singleline'}`;
+    const className = [`react-native-live-markdown-input-${multiline ? 'multiline' : 'singleline'}`, additionalClassName].filter(Boolean).join(' ');
     const history = useRef<InputHistory | null>(null);
     const dimensions = useRef<Dimensions | null>(null);
     const pasteContent = useRef<string | null>(null);
