@@ -1,5 +1,5 @@
 #import <RNLiveMarkdown/MarkdownTextViewObserver.h>
-#import "react_native_assert.h"
+#import <react/debug/react_native_assert.h>
 
 @implementation MarkdownTextViewObserver {
   RCTUITextView *_textView;

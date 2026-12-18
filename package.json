@@ -15,6 +15,9 @@
     "apple",
     "cpp",
     "*.podspec",
+    "Package.swift",
+    "react-native-spm-prefix.h",
+    "include",
     "react-native.config.js",
     "!apple/build",
     "!android/build",
@@ -211,5 +214,8 @@
         "MarkdownTextInputDecoratorView": "MarkdownTextInputDecoratorComponentView"
       }
     }
+  },
+  "swiftpmConfig": {
+    "name": "RNLiveMarkdown"
   }
 }
