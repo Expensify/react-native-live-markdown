@@ -7,7 +7,7 @@ let createReactDOMStyle: (style: any) => any;
 try {
   createReactDOMStyle =
     // eslint-disable-next-line @typescript-eslint/no-var-requires, @typescript-eslint/no-require-imports
-    require('react-native-web/dist/exports/StyleSheet/compiler/createReactDOMStyle').default;
+    require('react-native-web/dist/exports/StyleSheet/compiler/createReactDOMStyle.js').default;
 } catch {
   throw new Error('[react-native-live-markdown] Function `createReactDOMStyle` from react-native-web not found. Please make sure that you are using React Native Web 0.18 or newer.');
 }
@@ -16,7 +16,7 @@ let preprocessStyle: (style: any) => any;
 try {
   preprocessStyle =
     // eslint-disable-next-line @typescript-eslint/no-var-requires, @typescript-eslint/no-require-imports
-    require('react-native-web/dist/exports/StyleSheet/preprocess').default;
+    require('react-native-web/dist/exports/StyleSheet/preprocess.js').default;
 } catch {
   throw new Error('[react-native-live-markdown] Function `preprocessStyle` from react-native-web not found.');
 }
@@ -25,7 +25,7 @@ let dangerousStyleValue: (name: string, value: any, isCustomProperty: boolean) =
 try {
   dangerousStyleValue =
     // eslint-disable-next-line @typescript-eslint/no-var-requires, @typescript-eslint/no-require-imports
-    require('react-native-web/dist/modules/setValueForStyles/dangerousStyleValue').default;
+    require('react-native-web/dist/modules/setValueForStyles/dangerousStyleValue.js').default;
 } catch {
   throw new Error('[react-native-live-markdown] Function `dangerousStyleValue` from react-native-web not found.');
 }
