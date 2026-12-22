@@ -1,7 +1,7 @@
 import {StyleSheet, TextInput, processColor} from 'react-native';
 import React from 'react';
 import type {TextInputProps} from 'react-native';
-import {createSerializable, createWorkletRuntime} from 'react-native-worklets';
+import {createSerializable, createWorkletRuntime, scheduleOnRuntime} from 'react-native-worklets';
 import type {SerializableRef, WorkletFunction, WorkletRuntime} from 'react-native-worklets';
 import MarkdownTextInputDecoratorViewNativeComponent from './MarkdownTextInputDecoratorViewNativeComponent';
 import type {MarkdownStyle} from './MarkdownTextInputDecoratorViewNativeComponent';
@@ -14,10 +14,12 @@ declare global {
   // eslint-disable-next-line no-var
   var jsi_setMarkdownRuntime: (runtime: WorkletRuntime) => void;
   // eslint-disable-next-line no-var
-  var jsi_registerMarkdownWorklet: (shareableWorklet: SerializableRef<WorkletFunction<[string], MarkdownRange[]>>) => number;
+  var jsi_registerMarkdownWorklet: (shareableWorklet: SerializableRef<ParserWorklet>) => number;
   // eslint-disable-next-line no-var
   var jsi_unregisterMarkdownWorklet: (parserId: number) => void;
 }
+
+type ParserWorklet = WorkletFunction<[string], MarkdownRange[]>;
 
 let initialized = false;
 let workletRuntime: WorkletRuntime | undefined;
@@ -46,10 +48,40 @@ function initializeLiveMarkdownIfNeeded() {
   initialized = true;
 }
 
-function registerParser(parser: (input: string) => MarkdownRange[]): number {
+// Without `shouldPersistRemote`, objects captured by the parser are created again for every worklet that uses them.
+// The argument is missing from the public types of `react-native-worklets`.
+const createPersistentSerializable = createSerializable as (value: ParserWorklet, shouldPersistRemote: boolean) => SerializableRef<ParserWorklet>;
+
+const warmedUpParserHashes = new Set<number>();
+
+/**
+ * The first call of a parser is slow, because the runtime has to set up everything the parser uses.
+ * An empty input never calls its parser, so without this the first keystroke would block the UI thread.
+ */
+function warmUpParserIfNeeded(parser: ParserWorklet) {
+  // eslint-disable-next-line no-underscore-dangle
+  const hash = parser.__workletHash;
+  if (warmedUpParserHashes.has(hash)) {
+    return;
+  }
+  warmedUpParserHashes.add(hash);
+
+  scheduleOnRuntime(getWorkletRuntime(), () => {
+    'worklet';
+
+    try {
+      parser('a');
+    } catch {
+      // The same error is reported when the parser runs on the text of the input.
+    }
+  });
+}
+
+function registerParser(parser: ParserWorklet): number {
   initializeLiveMarkdownIfNeeded();
-  const serializableWorklet = createSerializable(parser as WorkletFunction<[string], MarkdownRange[]>);
+  const serializableWorklet = createPersistentSerializable(parser, true);
   const parserId = global.jsi_registerMarkdownWorklet(serializableWorklet);
+  warmUpParserIfNeeded(parser);
   return parserId;
 }
 
@@ -110,7 +142,7 @@ const MarkdownTextInput: MarkdownTextInputComponent = React.forwardRef<MarkdownT
   }
 
   const parserId = React.useMemo(() => {
-    return registerParser(props.parser);
+    return registerParser(props.parser as ParserWorklet);
   }, [props.parser]);
 
   React.useEffect(() => {

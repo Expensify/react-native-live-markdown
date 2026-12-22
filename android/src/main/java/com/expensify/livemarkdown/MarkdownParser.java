@@ -32,6 +32,11 @@ public class MarkdownParser {
   private native String nativeParse(@NonNull String text, int parserId);
 
   public synchronized List<MarkdownRange> parse(@NonNull String text, int parserId) {
+    // Empty text can't have any ranges, so don't wait for the worklet runtime.
+    if (text.isEmpty()) {
+      return Collections.emptyList();
+    }
+
     try {
       Systrace.beginSection(0, "parse");
 
