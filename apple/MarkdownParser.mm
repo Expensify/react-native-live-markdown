@@ -85,6 +85,11 @@ static const NSUInteger kMarkdownParserCacheCapacity = 4;
 - (nullable NSArray<MarkdownRange *> *)cachedRangesForText:(nonnull NSString *)text
                                               withParserId:(nonnull NSNumber *)parserId
 {
+  // Empty text can't have any ranges, so don't wait for the worklet runtime.
+  if (text.length == 0) {
+    return @[];
+  }
+
   @synchronized (self) {
     for (NSUInteger i = 0, n = _cache.count; i < n; i++) {
       MarkdownParserCacheEntry *entry = _cache[i];

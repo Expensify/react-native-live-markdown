@@ -13,6 +13,20 @@
 namespace facebook {
 namespace react {
 
+namespace {
+
+// Follows AndroidTextInputShadowNode::getMostRecentAttributedString: the text
+// from props wins when it differs from the one the state was created with.
+bool isTextInputEmpty(const AndroidTextInputShadowNode &textInput) {
+  if (!textInput.getConcreteProps().text.empty() || !textInput.getChildren().empty()) {
+    return false;
+  }
+  const auto &state = textInput.getStateData();
+  return !state.reactTreeAttributedString.isEmpty() || state.attributedStringBox.getValue().isEmpty();
+}
+
+} // namespace
+
 extern const char MarkdownTextInputDecoratorViewComponentName[] =
     "MarkdownTextInputDecoratorView";
 
@@ -139,8 +153,9 @@ void MarkdownTextInputDecoratorShadowNode::overwriteTextLayoutManager() {
   child->ensureUnsealed();
 
   const auto mutableChild = std::const_pointer_cast<AndroidTextInputShadowNode>(child);
+  // An empty input is measured with its placeholder, which isn't formatted.
   mutableChild->setTextLayoutManager(
-      std::make_shared<TextLayoutManager>(customContextContainer_));
+      std::make_shared<TextLayoutManager>(isTextInputEmpty(*child) ? getContextContainer() : customContextContainer_));
 }
 
 void MarkdownTextInputDecoratorShadowNode::appendChild(
