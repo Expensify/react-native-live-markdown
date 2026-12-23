@@ -30,7 +30,7 @@
   "scripts": {
     "example": "npm run --workspace=@expensify/react-native-live-markdown-example",
     "test": "jest",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsrs --noEmit",
     "lint": "eslint . --ext .js,.ts,.tsx",
     "lint:root": "eslint . --ext .js,.ts,.tsx --ignore-pattern '/example/**/*' --ignore-pattern '/WebExample/**/*'",
     "lint:example": "eslint example --ext .js,.ts,.tsx",
@@ -73,6 +73,7 @@
     "@react-native/metro-config": "0.85.3",
     "@release-it/conventional-changelog": "^5.0.0",
     "@types/jest": "^29.5.14",
+    "@types/node": "22.13.13",
     "@types/react": "^19.2.0",
     "@typescript-eslint/eslint-plugin": "^8.53.1",
     "@typescript-eslint/parser": "^8.53.1",
@@ -106,6 +107,7 @@
     "react-native-worklets": "0.10.2",
     "release-it": "^15.0.0",
     "turbo": "^1.10.7",
+    "tsrs": "7.1.0",
     "typescript": "^5.8.3"
   },
   "peerDependencies": {
@@ -194,7 +196,8 @@
       [
         "typescript",
         {
-          "project": "tsconfig.json"
+          "project": "tsconfig.json",
+          "tsc": "./node_modules/tsrs/bin/tsrs"
         }
       ]
     ]
