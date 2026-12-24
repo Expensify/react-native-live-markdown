@@ -786,3 +786,29 @@ describe('nested inline code', () => {
     ]);
   });
 });
+
+describe('email address directly followed by a URL', () => {
+  test.each(['/', '?', '#'])('with protocol after "%s"', (separator) => {
+    expect(`alice@example.com${separator}https://example.com`).toBeParsedAs([
+      {type: 'link', start: 0, length: 17},
+      {type: 'link', start: 18, length: 19},
+    ]);
+  });
+
+  test('without protocol', () => {
+    expect('alice@example.com/example.com').toBeParsedAs([
+      {type: 'link', start: 0, length: 17},
+      {type: 'link', start: 18, length: 11},
+    ]);
+  });
+
+  test('inside bold', () => {
+    expect('*alice@example.com/https://example.com*').toBeParsedAs([
+      {type: 'syntax', start: 0, length: 1},
+      {type: 'bold', start: 1, length: 37},
+      {type: 'link', start: 1, length: 17},
+      {type: 'link', start: 19, length: 19},
+      {type: 'syntax', start: 38, length: 1},
+    ]);
+  });
+});

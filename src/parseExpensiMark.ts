@@ -183,10 +183,17 @@ function parseTreeToTextAndRanges(tree: StackItem): [string, MarkdownRange[]] {
       } else if (node.tag.startsWith('<a href="')) {
         const rawHref = node.tag.match(/href="([^"]*)"/)![1]!; // always present
         const href = unescapeText(rawHref);
-        const isLabeledLink = node.tag.match(/data-link-variant="([^"]*)"/)![1] === 'labeled';
+        // ExpensiMark omits data-link-variant and data-raw-href for a URL that directly follows an email address, e.g. "a@b.com/https://example.com". Such a link is always an autolink.
+        const linkVariant = node.tag.match(/data-link-variant="([^"]*)"/)?.[1];
+        const isLabeledLink = linkVariant === 'labeled';
         const dataRawHref = node.tag.match(/data-raw-href="([^"]*)"/);
         const matchString = dataRawHref ? unescapeText(dataRawHref[1]!) : href;
-        if (!isLabeledLink && node.children.length === 1 && typeof node.children[0] === 'string' && (node.children[0] === matchString || `mailto:${node.children[0]}` === href)) {
+        if (
+          !isLabeledLink &&
+          node.children.length === 1 &&
+          typeof node.children[0] === 'string' &&
+          (linkVariant === undefined || node.children[0] === matchString || `mailto:${node.children[0]}` === href)
+        ) {
           addChildrenWithStyle(node.children[0], 'link');
         } else {
           appendSyntax('[');
